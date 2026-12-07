@@ -1,6 +1,7 @@
 from models.creator import Creator
 from models.brand import Brand
 from tools.matcher import score_match
+from tools.matcher import rank_creators
 
 def make_data():
   """For making test data"""
@@ -33,7 +34,7 @@ def test_brand():
   assert other.min_followers == 10000 
 
 def test_score_match():
-  """For the matcher.py"""
+  """For the score_match function in matcher.py"""
   creators, brand = make_data()
   jisan, priya, tanvir, farah, kenji = creators
   score, reasons = score_match(jisan, brand)
@@ -47,9 +48,17 @@ def test_score_match():
   assert score_match(kenji, brand)[0] == 75
   assert "+0 rate over budget ($1500)" in score_match(kenji, brand)[1]
 
+def test_rank_creators():
+  """For the rank_creators function in matcher.py"""
+  creators, brand = make_data()
+  ranked = rank_creators(creators, brand)
+  assert [item[1].name for item in ranked] == ["Jisan", "Farah", "Kenji", "Tanvir", "Priya"]
+  assert [item[0] for item in ranked] == [100, 85, 75, 60, 40]
+  assert creators[0].name == "Jisan"
+
 def run_all():
   """Put any function in the [] to test any function (no bracket)"""
-  for test in [test_creator, test_brand, test_score_match]: 
+  for test in [test_creator, test_brand, test_score_match, test_rank_creators]: 
     test()
     print("PASS", test.__name__) 
   print("All tests passed")

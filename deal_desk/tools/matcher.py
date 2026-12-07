@@ -39,3 +39,16 @@ def score_match(creator, brand):
         reasons.append(f"+0 rate over budget (${creator.rate_per_post:.0f})")
 
     return score, reasons
+
+
+def by_score(item):
+    return item[0]
+
+
+def rank_creators(creators, brand):
+    results = []
+    for creator in creators:
+        score, reasons = score_match(creator, brand)
+        results.append((score, creator, reasons))
+    ranked = sorted(results, key=by_score, reverse=True)
+    return ranked

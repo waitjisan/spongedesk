@@ -1,7 +1,21 @@
 from models.creator import Creator
 from models.brand import Brand
+from tools.matcher import score_match
+
+def make_data():
+  """For making test data"""
+  creators = [
+    Creator("Jisan", "YouTube", "tech", 50000, 4.0, "BD", 400.0),
+    Creator("Priya", "TikTok", "fashion", 120000, 6.5, "IN", 900.0),
+    Creator("Tanvir", "YouTube", "gaming", 80000, 5.0, "BD", 600.0),
+    Creator("Farah", "Instagram", "tech", 20000, 7.5, "BD", 250.0),
+    Creator("Kenji", "YouTube", "tech", 200000, 3.0, "JP", 1500.0),
+ ]
+  brand = Brand("ShieldVPN", "tech", ["YouTube", "Instagram"], 1000.0, ["BD", "IN"], 25000)
+  return creators, brand
 
 def test_creator():
+  """For the creator.py"""
   jisan = Creator("Jisan", "YouTube", "tech", 50000, 4.0, "BD", 400.0)
   assert jisan.name == "Jisan"
   assert jisan.rate_per_post == 400.0
@@ -10,6 +24,7 @@ def test_creator():
   assert repr(jisan) == "Creator(name='Jisan', platform='YouTube', niche='tech', followers=50000)"
 
 def test_brand():
+  """For the brand.py"""
   brand = Brand("ShieldVPN", "tech", ["YouTube", "Instagram"], 1000.0, ["BD", "IN"], 25000)
   assert brand.min_followers == 25000
   assert brand.platforms == ["YouTube", "Instagram"]
@@ -17,9 +32,24 @@ def test_brand():
   other = Brand("Other", "gaming", [], 500.0, [])
   assert other.min_followers == 10000 
 
+def test_score_match():
+  """For the matcher.py"""
+  creators, brand = make_data()
+  jisan, priya, tanvir, farah, kenji = creators
+  score, reasons = score_match(jisan, brand)
+  assert score == 100
+  assert len(reasons) == 5
+  assert reasons[0] == "+40 niche match (tech)"
+  assert score_match(priya, brand)[0] == 40
+  assert score_match(tanvir, brand)[0] == 60
+  assert score_match(farah, brand)[0] == 85
+  assert "+0 audience too small (20,000 followers)" in score_match(farah, brand)[1]
+  assert score_match(kenji, brand)[0] == 75
+  assert "+0 rate over budget ($1500)" in score_match(kenji, brand)[1]
+
 def run_all():
   """Put any function in the [] to test any function (no bracket)"""
-  for test in [test_creator, test_brand]: 
+  for test in [test_creator, test_brand, test_score_match]: 
     test()
     print("PASS", test.__name__) 
   print("All tests passed")

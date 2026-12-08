@@ -2,6 +2,7 @@ from models.creator import Creator
 from models.brand import Brand
 from tools.matcher import score_match
 from tools.matcher import rank_creators
+from tools.quote import Quote
 
 def make_data():
   """For making test data"""
@@ -56,9 +57,32 @@ def test_rank_creators():
   assert [item[0] for item in ranked] == [100, 85, 75, 60, 40]
   assert creators[0].name == "Jisan"
 
+def test_quote():
+  creators, brand = make_data()
+  jisan = creators[0]
+  q = Quote(jisan, posts=2)
+  q.add_on("Usage rights", 100.0)
+  q.add_discount(10)
+  q.add_discount(5)
+  assert q.subtotal() == 900.0
+  assert q.total() == 769.5
+  assert q.spongesor_fee() == 76.95
+  assert q.creator_payout() == 692.55
+  text = str(q)
+  assert "Total: $769.50" in text
+  assert "Discounts: 10%, 5%" in text
+  plain = Quote(jisan)
+  assert plain.total() == 400.0
+  assert "Discounts" not in str(plain)
+  assert Quote(jisan).add_ons == []
+
 def run_all():
   """Put any function in the [] to test any function (no bracket)"""
-  for test in [test_creator, test_brand, test_score_match, test_rank_creators]: 
+  for test in [test_creator,
+               test_brand, 
+               test_score_match, 
+               test_rank_creators,
+               test_quote]: 
     test()
     print("PASS", test.__name__) 
   print("All tests passed")

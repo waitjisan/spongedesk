@@ -3,6 +3,7 @@ from models.brand import Brand
 from tools.matcher import score_match
 from tools.matcher import rank_creators
 from tools.quote import Quote
+from tools.simulator import simulate_campaign
 
 def make_data():
   """For making test data"""
@@ -76,13 +77,28 @@ def test_quote():
   assert "Discounts" not in str(plain)
   assert Quote(jisan).add_ons == []
 
+def test_simulator():
+  creators, brand = make_data()
+  jisan = creators[0]
+  a = simulate_campaign(jisan, 769.5, 50.0, runs=1000, seed=42)
+  b = simulate_campaign(jisan, 769.5, 50.0, runs=1000, seed=42)
+  assert a == b 
+  assert a["runs"] == 1000
+  assert a["worst"] <= a["average"] <= a["best"]
+  assert 0 <= a["chance_profitable"] <= 100
+  assert a["worst"] == -603.17
+  assert a["average"] == -68.19
+  assert a["best"] == 1192.27
+  assert a["chance_profitable"] == 35.8
+
 def run_all():
   """Put any function in the [] to test any function (no bracket)"""
   for test in [test_creator,
                test_brand, 
                test_score_match, 
                test_rank_creators,
-               test_quote]: 
+               test_quote,
+               test_simulator]: 
     test()
     print("PASS", test.__name__) 
   print("All tests passed")

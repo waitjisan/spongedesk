@@ -4,6 +4,8 @@ from tools.matcher import score_match
 from tools.matcher import rank_creators
 from tools.quote import Quote
 from tools.simulator import simulate_campaign
+from storage import save_creators, load_creators
+import os
 
 def make_data():
   """For making test data"""
@@ -91,6 +93,18 @@ def test_simulator():
   assert a["best"] == 1192.27
   assert a["chance_profitable"] == 35.8
 
+def test_storage():
+  creators, brand = make_data()
+  save_creators(creators, "test_creators.txt")
+  loaded = load_creators("test_creators.txt")
+  assert len(loaded) == 5
+  assert loaded[0].name == "Jisan"
+  assert loaded[0].followers == 50000
+  assert loaded[0].engagement == 4.0
+  assert loaded[4].rate_per_post == 1500.0
+  assert str(loaded[1]) == str(creators[1])
+  assert load_creators("does_not_exist.txt") == []
+
 def run_all():
   """Put any function in the [] to test any function (no bracket)"""
   for test in [test_creator,
@@ -98,10 +112,12 @@ def run_all():
                test_score_match, 
                test_rank_creators,
                test_quote,
-               test_simulator]: 
+               test_simulator,
+               test_storage]: 
     test()
     print("PASS", test.__name__) 
   print("All tests passed")
 
 if __name__ == "__main__":
     run_all()
+    os.remove("test_creators.txt")

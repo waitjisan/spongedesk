@@ -1,10 +1,18 @@
+import os
 from models.creator import Creator
 
 def save_creators(creators, path):
-    with open(path, 'w') as f:
-        for creator in creators:
-            f.write(f"{creator.name},{creator.platform},{creator.niche},{creator.followers},{creator.engagement},{creator.country},{creator.rate_per_post}\n")
+    folder = os.path.dirname(path)
+    if folder:
+        os.makedirs(folder, exist_ok=True)
 
+    with open(path, "w") as f:
+        for creator in creators:
+            f.write(
+                f"{creator.name},{creator.platform},{creator.niche},"
+                f"{creator.followers},{creator.engagement},{creator.country},"
+                f"{creator.rate_per_post}\n"
+            )
 
 def load_creators(path):
     creator = []
